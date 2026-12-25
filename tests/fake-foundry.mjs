@@ -20,7 +20,7 @@ export class Doc {
   get isOwner() { return this.testUserPermission(game.user); }
 }
 const coll = (items = []) => Object.assign(items, { get: (id) => items.find((i) => i.id === id) });
-const KINDS = { Wall: "walls", Tile: "tiles", AmbientLight: "lights", Region: "regions", Drawing: "drawings", Token: "tokens" };
+const KINDS = { Wall: "walls", Tile: "tiles", AmbientLight: "lights", Region: "regions", Drawing: "drawings", AmbientSound: "sounds", Token: "tokens" };
 export class FakeScene extends Doc {
   constructor(d) { super(d, null, "Scene"); for (const k of Object.values(KINDS)) this[k] = coll(); }
   async createEmbeddedDocuments(t, ds) { this.writes = (this.writes ?? 0) + ds.length; const made = ds.map((d) => new Doc(d, this, t)); this[KINDS[t]].push(...made); return made; }

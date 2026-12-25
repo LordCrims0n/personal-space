@@ -1,8 +1,8 @@
 {
   "id": "personal-space",
   "title": "Personal Space (Dungeon Crawler Crimson)",
-  "description": "A walkable home for CrawlSpace crawlers: one-room apartments, a shared Commons, and doors that lock. AI-created with Claude, for personal use, and not monetized in any way.",
-  "version": "0.1.1",
+  "description": "A walkable home for CrawlSpace crawlers: one-room apartments, a shared Commons, doors that lock, stashes, and a Home Editor players run themselves. AI-created with Claude, for personal use, and not monetized in any way.",
+  "version": "0.2.0",
   "authors": [{ "name": "Dungeon Crawler Crimson (LordCrims0n)" }, { "name": "AI-created with Claude" }],
   "compatibility": { "minimum": "14", "verified": "14" },
   "relationships": { "systems": [{ "id": "crawlspace", "type": "system" }] },

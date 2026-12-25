@@ -2,3 +2,15 @@
 .personal-space .ps-row button { flex: 1; white-space: nowrap; }
 .personal-space .ps-crawler { border-top: 1px solid rgba(128, 128, 128, 0.35); padding-top: 6px; }
 .personal-space .ps-crawler strong { flex: 0 0 90px; overflow: hidden; text-overflow: ellipsis; }
+.ps-editor .window-content { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.ps-editor .ps-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+.ps-editor .ps-scroll { flex: 1; min-height: 160px; overflow-y: auto; }
+.ps-editor .ps-row button { min-width: 0; padding: 4px 6px; font-size: 12px; }
+.ps-editor .ps-on { outline: 2px solid #66ddff; outline-offset: -2px; }
+.ps-editor h4 { margin: 8px 0 4px; font-size: 13px; }
+.ps-editor .ps-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 6px; }
+.ps-editor .ps-grid button { width: 100%; height: 52px; padding: 3px; display: grid; place-items: center; }
+.ps-editor .ps-grid img { max-width: 100%; max-height: 44px; border: none; object-fit: contain; }
+.ps-editor .ps-hint { margin: 4px 0; opacity: 0.8; }
+.ps-editor input[type="color"] { flex: 0 0 44px; height: 28px; padding: 0; }
+.ps-editor input[type="range"] { flex: 1; }

@@ -1,13 +1,22 @@
 import { GRID, assignPlots, buildHome } from "./layout.js";
-import { ID, activeGM, commonsActor, knownPlots, residents, spaceFor } from "./homes.js";
+import { ID, activeGM, commonsActor, knownPlots, residents, shareHomes, spaceFor } from "./homes.js";
+import { ensureStash } from "./stash.js";
 import { setPresence } from "./travel.js";
 
 const DOCS = {
   wall: ["Wall", "walls"], tile: ["Tile", "tiles"], light: ["AmbientLight", "lights"],
-  door: ["Region", "regions"], label: ["Drawing", "drawings"],
+  door: ["Region", "regions"], label: ["Drawing", "drawings"], sound: ["AmbientSound", "sounds"],
 };
 
 export const homeScene = () => game.scenes.find((s) => s.getFlag(ID, "home")) ?? null;
+/** Which room a token is standing in, as "commons" or "apt:<crawler id>". */
+export function roomAt(scene, { x, y }) {
+  const rooms = JSON.parse(scene?.getFlag(ID, "rooms") ?? "{}");
+  return Object.keys(rooms).find((k) => inside(rooms[k], { x, y })) ?? null;
+}
+export const roomRect = (scene, key) => JSON.parse(scene?.getFlag(ID, "rooms") ?? "{}")[key] ?? null;
+const inside = (r, { x, y }) => x >= r.x * GRID && x < (r.x + r.w) * GRID && y >= r.y * GRID && y < (r.y + r.h) * GRID;
+
 export const homeLinks = (scene) => JSON.parse(scene?.getFlag(ID, "links") ?? "{}");
 
 export function diffPieces(current, wanted) {
@@ -75,7 +84,12 @@ async function build({ fresh }) {
   }
   const commons = await commonsActor();
 
-  const home = buildHome({ residents: people.map((c) => ({ id: c.id, name: c.name })), plots });
+  for (const key of [...people.map((c) => c.id), "party"]) await ensureStash(key);
+  await shareHomes();
+
+  const decor = { commons: commons.getFlag(ID, "decor") };
+  for (const c of people) decor[`apt:${c.id}`] = spaceFor(c).getFlag(ID, "decor");
+  const home = buildHome({ residents: people.map((c) => ({ id: c.id, name: c.name })), plots, decor });
   scene ??= await Scene.create({
     name: "Personal Space", navigation: false, padding: 0, width: home.width, height: home.height,
     grid: { type: 1, size: GRID, distance: 5, units: "ft" },
@@ -87,19 +101,19 @@ async function build({ fresh }) {
   const current = currentPieces(scene);
   await apply(scene, fresh ? { create: home.pieces, update: [], remove: current } : diffPieces(current, home.pieces));
 
-  const links = JSON.stringify(home.links), spawn = JSON.stringify(home.spawn);
-  if (scene.getFlag(ID, "links") !== links) await scene.setFlag(ID, "links", links);
-  if (scene.getFlag(ID, "spawn") !== spawn) await scene.setFlag(ID, "spawn", spawn);
+  for (const name of ["links", "spawn", "rooms"]) {
+    const value = JSON.stringify(home[name]);
+    if (scene.getFlag(ID, name) !== value) await scene.setFlag(ID, name, value);
+  }
   await bringStrandedBack(scene, home, commons);
   return scene;
 }
 
 /** If a crawler's room is gone (its owner left the party), put them in the Commons. */
 async function bringStrandedBack(scene, { rooms, spawn }, commons) {
-  const inside = (t) => Object.values(rooms).some((r) => t.x >= r.x * GRID && t.x < (r.x + r.w) * GRID && t.y >= r.y * GRID && t.y < (r.y + r.h) * GRID);
   for (const token of [...scene.tokens]) {
     const crawler = game.actors.get(token.actorId);
-    if (crawler?.type !== "crawler" || inside(token)) continue;
+    if (crawler?.type !== "crawler" || Object.values(rooms).some((r) => inside(r, token))) continue;
     await token.move({ x: spawn.x, y: spawn.y, action: "displace" }, { animate: false });
     await setPresence(crawler, "commons", { commonsId: commons.id });
   }

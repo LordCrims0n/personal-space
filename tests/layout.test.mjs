@@ -48,12 +48,39 @@ test("arriving never lands on a door square", () => {
   for (const l of Object.values(h.links)) if (l.arrive)
     assert.ok(!doors.some((d) => d.x === l.arrive.x && d.y === l.arrive.y));
 });
-test("tiles are positioned from their top left corner (Foundry 14 defaults to the center)", () => {
-  const h = buildHome({ residents: [], plots: {} });
-  for (const p of h.pieces.filter((p) => p.kind === "tile")) assert.deepEqual([p.data.texture.anchorX, p.data.texture.anchorY], [0, 0]);
+test("floors sit by their corner, and furniture by its center so it turns in place", () => {
+  const h = buildHome({ residents: [{ id: "a", name: "A" }], plots: { a: 0 } }), r = h.rooms["apt:a"];
+  const tile = (key) => h.pieces.find((p) => p.key === key).data;
+  assert.deepEqual([tile("apt:a:floor:main:0:0").x, tile("apt:a:floor:main:0:0").texture.anchorX], [r.x * GRID, 0]);
+  const bed = tile("apt:a:item:bed");
+  assert.deepEqual([bed.x, bed.y, bed.texture.anchorX], [(r.x + 1) * GRID, (r.y + 1.5) * GRID, 0.5]);
+});
+test("floors cover the whole room without spilling out", () => {
+  const h = buildHome({ residents: [{ id: "a", name: "A" }], plots: { a: 0 } });
+  const area = h.pieces.filter((p) => p.key.startsWith("apt:a:floor:main:")).reduce((n, p) => n + p.data.width * p.data.height, 0);
+  assert.ok(Math.abs(area - 63 * GRID * GRID) < 5000);
+});
+test("room decor changes only that room", () => {
+  const residents = [{ id: "a", name: "A" }, { id: "b", name: "B" }], plots = { a: 0, b: 1 };
+  const one = buildHome({ residents, plots }), two = buildHome({ residents, plots, decor: { "apt:a": { items: { bed: false } } } });
+  const keys = (h) => h.pieces.map((p) => p.key);
+  assert.deepEqual(keys(one).filter((k) => !keys(two).includes(k)), ["apt:a:item:bed"]);
+});
+test("lamps give light, and room sound and glow are drawn", () => {
+  const lamp = { art: "lamp", src: null, name: "Lamp", x: 1, y: 1, w: 1, h: 1, rot: 0, tint: "#ffffff", z: 0, stash: false, glow: { dim: 4, bright: 2, color: "#ffd9a0" } };
+  const h = buildHome({ residents: [], plots: {}, decor: { commons: { items: { l: lamp }, light: { level: 0.5, color: "#ff0000" }, sound: { src: "a.ogg", volume: 0.3 } } } });
+  const kinds = Object.fromEntries(h.pieces.map((p) => [p.key, p.kind]));
+  assert.equal(kinds["commons:item:l:glow"], "light"); assert.equal(kinds["commons:glow"], "light"); assert.equal(kinds["commons:sound"], "sound");
 });
 test("name plates are inside the Commons, where players can see them", () => {
   const h = buildHome({ residents: [{ id: "a", name: "A" }], plots: { a: 0 } }), r = h.rooms.commons;
   for (const { data: d } of h.pieces.filter((p) => p.kind === "label"))
     assert.ok(d.x >= r.x * GRID && d.y >= r.y * GRID && d.y + d.height <= (r.y + r.h) * GRID);
+});
+test("every wall has art players can see, including ones they draw", () => {
+  const h = buildHome({ residents: [], plots: {}, decor: { commons: { walls: { w: { c: [2, 2, 2, 6], door: false } } } } });
+  const walls = h.pieces.filter((p) => p.kind === "wall");
+  for (const w of walls) assert.ok(h.pieces.some((p) => p.key === `${w.key}:art` && p.kind === "tile"), w.key);
+  const { data } = h.pieces.find((p) => p.key === "commons:wall:4:art");
+  assert.deepEqual([data.x, data.y, data.rotation], [(2 + 2) * GRID, (3 + 4) * GRID, 90]);
 });

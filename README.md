@@ -20,5 +20,13 @@ In Foundry Setup, choose Add-on Modules → Install Module and paste:
 - Leaving the party removes your door, not your apartment.
 - **Rebuild** redraws everything the module made. Things you added by hand are kept.
 
+## Decorating
+Players press **Decorate** in the Personal Space window while standing in a room they can edit. A GM can decorate any room.
+
+- Pick furniture, then click the floor. Drag to move. **R** turns, **Delete** removes, **Ctrl+Z** undoes, and holding **Shift** places freely.
+- Owners edit their apartment, the party edits the Commons, and guests can be invited to enter or to decorate.
+- Changes save right away. They show up on the map while a GM is online.
+- Double-click a stash to open it. Resetting a room or removing the stash furniture never touches what's inside.
+
 ## Tests
 `npm test`

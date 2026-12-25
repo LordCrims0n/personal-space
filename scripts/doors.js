@@ -1,4 +1,4 @@
-import { ID, findCommons, spaceFor } from "./homes.js";
+import { ID, findCommons, guestsOf, spaceFor } from "./homes.js";
 import { homeLinks } from "./sync.js";
 import { setPresence } from "./travel.js";
 import { request } from "./relay.js";
@@ -19,7 +19,7 @@ export async function useDoor(token, { link, ownerId }) {
   const owner = ownerId ? game.actors.get(ownerId) : null, pod = spaceFor(owner);
   const open = canUseDoor({
     isGM: game.user.isGM, crawlerId, ownerId,
-    locked: !!pod?.getFlag(ID, "locked"), guests: pod?.getFlag(ID, "guests") ?? [],
+    locked: !!pod?.getFlag(ID, "locked"), guests: Object.entries(guestsOf(pod)).filter(([, level]) => level).map(([id]) => id),
   });
   if (!open) return ui.notifications.warn(`${owner?.name ?? "This crawler"}'s door is locked.`);
 
