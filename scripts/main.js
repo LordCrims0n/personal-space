@@ -7,10 +7,11 @@ import { addControl, openPanel, refresh } from "./panel.js";
 
 const ownerOnline = (crawler) => game.users.find((u) => u.active && !u.isGM && crawler.testUserPermission(u, "OWNER"))?.id ?? null;
 
-/** A crawler's party, name or owner changed. Someone who left the party while home is sent out first. */
-export async function onCrawlerChanged(crawler) {
+/** A crawler's party or name changed. Anyone at home who is no longer in the party is sent out first. */
+export async function onCrawlerChanged() {
   if (game.user !== activeGM()) return;
-  if (inHome(crawler) && !inParty(crawler)) await exitHome(crawler, { userId: ownerOnline(crawler) });
+  for (const crawler of game.actors.filter((a) => a.type === "crawler" && inHome(a) && !inParty(a)))
+    await exitHome(crawler, { userId: ownerOnline(crawler) });
   await syncHome();
   refresh();
 }
@@ -33,7 +34,7 @@ function register() {
     if (actor.type === "personalSpace") return refresh();
     if (actor.type !== "crawler") return;
     const cs = changes.flags?.crawlspace ?? {};
-    if ("name" in changes || ["inParty", "-=inParty", "partyId", "-=partyId"].some((k) => k in cs)) onCrawlerChanged(actor);
+    if ("name" in changes || ["inParty", "-=inParty", "partyId", "-=partyId"].some((k) => k in cs) || "ownership" in changes) onCrawlerChanged();
   });
   Hooks.on("deleteActor", (actor) => {
     if (["crawler", "personalSpace"].includes(actor.type)) syncHome().then(refresh);

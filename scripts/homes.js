@@ -4,8 +4,15 @@ export const ID = "personal-space";
 export const activeGM = () => game.users.activeGM ?? null;
 const spaces = () => game.actors.filter((a) => a.type === "personalSpace");
 
-export const inParty = (a) => a?.type === "crawler" && !!a.getFlag("crawlspace", "inParty");
-export const partyCrawlers = () => game.actors.filter(inParty);
+/** CrawlSpace's own party rule: crawlers added by hand, or else players' crawlers, or else all not removed. */
+export function partyCrawlers() {
+  const all = game.actors.filter((a) => a.type === "crawler"), flag = (a) => a.getFlag("crawlspace", "inParty");
+  const added = all.filter((a) => flag(a) === true);
+  if (added.length) return added;
+  const rest = all.filter((a) => flag(a) !== false), players = rest.filter((a) => a.hasPlayerOwner);
+  return players.length ? players : rest;
+}
+export const inParty = (a) => partyCrawlers().includes(a);
 export const spaceFor = (crawler) => spaces().find((a) => a.getFlag(ID, "ownerId") === crawler?.id) ?? null;
 export const findCommons = () => spaces().find((a) => a.getFlag(ID, "commons")) ?? null;
 export const residents = () => partyCrawlers().filter(spaceFor);

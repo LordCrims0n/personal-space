@@ -49,7 +49,7 @@ function makePanel() {
         }
         return `<div class="ps-row ps-crawler"><strong>${esc(c.name)}</strong>${buttons.join("")}</div>`;
       });
-      return `${top}${rows.join("") || "<p>No crawlers in the party.</p>"}`;
+      return `${top}${rows.join("") || (gm ? "<p>No crawlers in the party. Add them to the party in CrawlSpace and they'll show up here.</p>" : "<p>Your crawler isn't in the party.</p>")}`;
     }
 
     _replaceHTML(html, content) { content.innerHTML = html; }
