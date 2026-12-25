@@ -42,5 +42,5 @@ export const FLOORS = {
 };
 
 /** Pictures listed here have replaced the simple drawings. */
-const PAINTED = new Set([]);
+const PAINTED = new Set(["armchair", "bath-sink", "beanbag", "bed-double", "bed", "bookshelf", "boxes", "chair", "coffee-table", "couch", "counter", "desk", "dining-table", "door-exit", "door", "dresser", "fridge", "jukebox", "lamp", "laundry", "mattress", "pizza-boxes", "plant", "rug-round", "rug-runner", "sink", "stash-party", "stash", "stove", "toilet", "trash-bag", "tub", "tv"]);
 export const artPath = (id) => `modules/personal-space/assets/${id}.${PAINTED.has(id) ? "webp" : "svg"}`;
