@@ -33,7 +33,7 @@ function place(prefix, block, at, doorInfo) {
     pieces.push({ key: info.key, kind: "door", data: { ...pos, label: info.label, link: info.key, ownerId: info.ownerId ?? null } });
     pieces.push({ key: `${info.key}:art`, kind: "tile", data: { ...pos, sort: 5, texture: { src: `${ASSETS}door.svg`, anchorX: 0, anchorY: 0 } } });
     if (info.plate) pieces.push({ key: `${info.key}:plate`, kind: "label", data: {
-      x: pos.x - GRID, y: pos.y - GRID * 0.45, width: GRID * 3, height: GRID * 0.4, text: info.plate,
+      x: pos.x - GRID * 0.9, y: d.y === 0 ? pos.y + GRID * 1.02 : pos.y - GRID * 0.45, width: GRID * 2.8, height: GRID * 0.4, text: info.plate,
     } });
   }
   return pieces;

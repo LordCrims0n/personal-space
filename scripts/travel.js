@@ -41,6 +41,8 @@ export async function enterHome(crawler, { userId, sceneId }) {
     const data = await crawler.getTokenDocument({ x: spawn.x + at * 100, y: spawn.y, hidden: false, actorLink: true }, { parent: home });
     const made = data.toObject();
     delete made._id;
+    const level = home.initialLevel?.id ?? home.initialLevel;
+    if (level) made.level = level;
     await home.createEmbeddedDocuments("Token", [made]);
     if (token) await token.update({ hidden: true });
     await setPresence(crawler, "commons", { commonsId: findCommons()?.id ?? null });

@@ -52,3 +52,8 @@ test("tiles are positioned from their top left corner (Foundry 14 defaults to th
   const h = buildHome({ residents: [], plots: {} });
   for (const p of h.pieces.filter((p) => p.kind === "tile")) assert.deepEqual([p.data.texture.anchorX, p.data.texture.anchorY], [0, 0]);
 });
+test("name plates are inside the Commons, where players can see them", () => {
+  const h = buildHome({ residents: [{ id: "a", name: "A" }], plots: { a: 0 } }), r = h.rooms.commons;
+  for (const { data: d } of h.pieces.filter((p) => p.kind === "label"))
+    assert.ok(d.x >= r.x * GRID && d.y >= r.y * GRID && d.y + d.height <= (r.y + r.h) * GRID);
+});

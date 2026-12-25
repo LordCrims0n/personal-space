@@ -66,3 +66,16 @@ test("leaving the party while home sends you out", async () => {
   await a.setFlag("crawlspace", "inParty", false); await onCrawlerChanged(a);
   assert.equal(inHome(a), false); assert.equal(t.hidden, false); assert.equal(homeScene().regions.length, 1);
 });
+test("double-clicking Enter still makes one token", async () => {
+  await ready(); await Promise.all([handle(enter(), "p1"), handle(enter(), "p1")]);
+  assert.equal(homeScene().tokens.length, 1);
+});
+test("a visitor isn't stranded when the apartment's owner leaves the party", async () => {
+  const { a } = await ready(); const b = crawler("b", "Mia", "p2"); await grantPod(b); await syncHome();
+  await enterHome(b, { userId: "p2", sceneId: "town" });
+  const t = homeScene().tokens[0]; const { useDoor } = await import("../scripts/doors.js");
+  await useDoor(t, { link: "commons:a", ownerId: "a" }); assert.ok(t.y > 2000);
+  await a.setFlag("crawlspace", "inParty", false); await syncHome();
+  assert.ok(t.y < 2000);
+  assert.equal(game.actors.get(b.getFlag("crawlspace", "inPersonalSpace")).name, "The Commons");
+});

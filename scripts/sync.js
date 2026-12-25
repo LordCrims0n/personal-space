@@ -1,5 +1,6 @@
 import { GRID, assignPlots, buildHome } from "./layout.js";
 import { ID, activeGM, commonsActor, knownPlots, residents, spaceFor } from "./homes.js";
+import { setPresence } from "./travel.js";
 
 const DOCS = {
   wall: ["Wall", "walls"], tile: ["Tile", "tiles"], light: ["AmbientLight", "lights"],
@@ -72,7 +73,7 @@ async function build({ fresh }) {
     const pod = spaceFor(c);
     if (pod.getFlag(ID, "plot") !== plots[c.id]) await pod.setFlag(ID, "plot", plots[c.id]);
   }
-  await commonsActor();
+  const commons = await commonsActor();
 
   const home = buildHome({ residents: people.map((c) => ({ id: c.id, name: c.name })), plots });
   scene ??= await Scene.create({
@@ -89,7 +90,19 @@ async function build({ fresh }) {
   const links = JSON.stringify(home.links), spawn = JSON.stringify(home.spawn);
   if (scene.getFlag(ID, "links") !== links) await scene.setFlag(ID, "links", links);
   if (scene.getFlag(ID, "spawn") !== spawn) await scene.setFlag(ID, "spawn", spawn);
+  await bringStrandedBack(scene, home, commons);
   return scene;
+}
+
+/** If a crawler's room is gone (its owner left the party), put them in the Commons. */
+async function bringStrandedBack(scene, { rooms, spawn }, commons) {
+  const inside = (t) => Object.values(rooms).some((r) => t.x >= r.x * GRID && t.x < (r.x + r.w) * GRID && t.y >= r.y * GRID && t.y < (r.y + r.h) * GRID);
+  for (const token of [...scene.tokens]) {
+    const crawler = game.actors.get(token.actorId);
+    if (crawler?.type !== "crawler" || inside(token)) continue;
+    await token.move({ x: spawn.x, y: spawn.y, action: "displace" }, { animate: false });
+    await setPresence(crawler, "commons", { commonsId: commons.id });
+  }
 }
 
 let queue = Promise.resolve();

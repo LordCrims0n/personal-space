@@ -1,0 +1,4 @@
+.personal-space .ps-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.personal-space .ps-row button { flex: 1; white-space: nowrap; }
+.personal-space .ps-crawler { border-top: 1px solid rgba(128, 128, 128, 0.35); padding-top: 6px; }
+.personal-space .ps-crawler strong { flex: 0 0 90px; overflow: hidden; text-overflow: ellipsis; }

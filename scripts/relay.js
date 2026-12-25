@@ -13,8 +13,16 @@ export async function request(op, crawlerId) {
   return true;
 }
 
-/** Runs on the active GM's client. senderId comes from the server when it provides one. */
-export async function handle(message, senderId) {
+let queue = Promise.resolve();
+
+/** Runs on the active GM's client, one request at a time. senderId comes from the server when it provides one. */
+export function handle(message, senderId) {
+  const job = queue.then(() => run(message, senderId));
+  queue = job.catch((error) => console.error(`${ID} |`, error));
+  return job;
+}
+
+async function run(message, senderId) {
   const user = game.users.get(senderId ?? message.userId), crawler = game.actors.get(message.crawlerId);
   if (!user || !crawler || user.id !== message.userId || !crawler.testUserPermission(user, "OWNER")) return;
   if (message.op === "exit") return exitHome(crawler, { userId: user.id });
