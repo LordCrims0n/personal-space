@@ -132,7 +132,7 @@ function upload(target) {
 }
 
 const ACTIONS = {
-  tab: (a) => { session.tab = a; session.tool = null; session.update(); },
+  show: (a) => { session.tab = a; session.tool = null; session.update(); },
   pick: (a) => { session.tool = { type: "place", item: makeItem(a) }; session.selected = null; session.update(); },
   tool: (a) => { session.tool = session.tool?.type === a ? null : { type: a }; session.selectedWall = null; session.update(); },
   turn: () => session.turn(), remove: () => session.remove(), undo: () => session.undo(), redo: () => session.redo(),
@@ -183,7 +183,7 @@ function makeEditor() {
 
     async _renderHTML() {
       const decor = session.decor(), body = { furniture: furnitureTab, floors: floorsTab, walls: wallsTab, room: roomTab }[session.tab](decor);
-      return `<div class="ps-row ps-tabs">${Object.entries(TABS).map(([id, [icon, label]]) => btn("tab", icon, label, { arg: id, on: session.tab === id })).join("")}</div>
+      return `<div class="ps-row ps-tabs">${Object.entries(TABS).map(([id, [icon, label]]) => btn("show", icon, label, { arg: id, on: session.tab === id })).join("")}</div>
         <div class="ps-body">${body}</div>
         <div class="ps-row ps-foot">${btn("undo", "fa-rotate-left", "Undo", { off: !session.history.canUndo })}${btn("redo", "fa-rotate-right", "Redo", { off: !session.history.canRedo })}${btn("reset", "fa-broom", "Reset")}${btn("done", "fa-check", "Done")}</div>`;
     }
